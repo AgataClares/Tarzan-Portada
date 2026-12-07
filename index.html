@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Animación Tarzán</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: transparent;
+      height: 192px;
+      position: relative;
+    }
+
+    #tarzan {
+      width: 192px;
+      height: 192px;
+      background-image: url('https://raw.githubusercontent.com/AgataClares/Tarzan-Portada/refs/heads/main/TARZAN%20192X192.png');
+      background-repeat: no-repeat;
+      background-position: 0px 0px;
+      image-rendering: pixelated;
+      position: absolute;
+      top: 0;
+      left: -192px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="tarzan"></div>
+
+  <script>
+    const sprite = document.getElementById('tarzan');
+    const frameWidth = 192;
+
+    let state = 'walkIn';
+    let currentFrame = 0; // Fotograma 1
+    let posX = -frameWidth;
+    let lastFrameTime = 0;
+
+    const walkSpeed = 160;
+    let lastTimestamp = performance.now();
+
+    function animate(timestamp) {
+      const deltaTime = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      const centerX = (window.innerWidth / 2) - (frameWidth / 2);
+
+      // Fotogramas 1 al 4 (índices 0 a 3) -> 0.2s (200ms) por fotograma
+      if (state === 'walkIn') {
+        posX += walkSpeed * deltaTime;
+        sprite.style.left = posX + 'px';
+
+        if (timestamp - lastFrameTime >= 200) {
+          currentFrame++;
+          if (currentFrame > 3) currentFrame = 0;
+          lastFrameTime = timestamp;
+        }
+
+        if (posX >= centerX) {
+          posX = centerX;
+          sprite.style.left = posX + 'px';
+          state = 'wave';
+          currentFrame = 4; // Fotograma 5
+          lastFrameTime = timestamp;
+        }
+      }
+
+      // Fotogramas 5 al 14 (índices 4 a 13) -> 0.23s (230ms) por fotograma
+      else if (state === 'wave') {
+        if (timestamp - lastFrameTime >= 230) {
+          currentFrame++;
+          lastFrameTime = timestamp;
+
+          if (currentFrame > 13) {
+            state = 'walkOut';
+            currentFrame = 14; // Fotograma 15
+          }
+        }
+      }
+
+      // Fotogramas 15 al 18 (índices 14 a 17) -> 0.2s (200ms) por fotograma
+      else if (state === 'walkOut') {
+        posX += walkSpeed * deltaTime;
+        sprite.style.left = posX + 'px';
+
+        if (timestamp - lastFrameTime >= 200) {
+          currentFrame++;
+          if (currentFrame > 17) currentFrame = 14;
+          lastFrameTime = timestamp;
+        }
+
+        if (posX > window.innerWidth) {
+          posX = -frameWidth;
+          state = 'walkIn';
+          currentFrame = 0;
+        }
+      }
+
+      sprite.style.backgroundPosition = `-${currentFrame * frameWidth}px 0px`;
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
